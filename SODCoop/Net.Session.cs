@@ -90,7 +90,7 @@ namespace SodCoop
             ClientReleaseWorld();
             RtMode = NetMode.Off;
             Toast(text.Replace("\n", " "));
-            if (cmp > 0) UiKit.ShowMessage("Can't connect", text, ("Open page", Updater.OpenPage), ("OK", null));
+            if (cmp > 0) Updater.Offer("Can't connect", text, "OK");
             else UiKit.ShowMessage("Can't connect", text);
         }
 

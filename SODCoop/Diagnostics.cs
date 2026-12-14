@@ -431,7 +431,7 @@ namespace SodCoop
             Write(e.Level.ToString(), src, e.Data != null ? e.Data.ToString() : "");
         }
 
-        public void Dispose() { }
+        public void Dispose() { var f = file; file = null; f?.Dispose(); } // before a restart
 
         static void Watch()
         {

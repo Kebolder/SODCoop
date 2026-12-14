@@ -23,7 +23,7 @@ namespace SodCoop
     [BepInPlugin("com.flyingfrogs.sodcoop", "SodCoop", Plugin.ModVersion)]
     public class Plugin : BasePlugin
     {
-        internal const string ModVersion = "0.22.0";
+        internal const string ModVersion = "0.23.0";
         internal static ModLog L;
         internal static void Dbg(string m) { try { if (CfgDebugLog != null && CfgDebugLog.Value) L.LogInfo(m); } catch (System.Exception) { } }
         internal static ConfigEntry<NetMode> CfgMode;
@@ -310,7 +310,7 @@ namespace SodCoop
                 "Host sends game time, time speed and weather to the client every few seconds");
             CfgObjSync = Config.Bind("Objects", "Sync", true,
                 "Sync world objects the player carries (garbage bags, boxes...) and drops/throws: the other player sees them move");
-            CfgUpdateCheck = Config.Bind("Update", "Check", true, "Check GitHub for a newer mod version at game start and offer to open its release page");
+            CfgUpdateCheck = Config.Bind("Update", "Check", true, "Check GitHub for a newer mod version at game start and offer to install it");
             CfgUpdateRepo = Config.Bind("Update", "Repo", "Kebolder/SODCoop", "GitHub repository (owner/name) whose latest release is checked");
             if (CfgUpdateRepo.Value == "GhostW1ng-Work/SODCoop") CfgUpdateRepo.Value = "Kebolder/SODCoop"; // settings written before this fork had its own releases
             CfgClientCheats = Config.Bind("Rules", "ClientCheats", true, "Host: other players may use the cheat menu on this server");

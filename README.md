@@ -72,7 +72,7 @@ You need `Kebolder-SodCoop-x.y.z.zip` from [Releases](https://github.com/Kebolde
 
 The first start takes 1 to 3 minutes. If it worked, the main menu has a Multiplayer and a Character button.
 
-To update, import the new zip in r2modman or replace the files in `BepInEx\plugins\SodCoop`.
+To update, click Install when the main menu tells you about a new version, then restart the game. r2modman keeps showing the old version number after that, which is fine. You can also import the new zip in r2modman or replace the files in `BepInEx\plugins\SodCoop` yourself.
 
 To uninstall, remove the mod in r2modman or delete `BepInEx\plugins\SodCoop`. To get rid of BepInEx too, delete `BepInEx`, `dotnet`, `winhttp.dll`, `doorstop_config.ini` and `.doorstop_version`.
 
