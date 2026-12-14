@@ -1,0 +1,17 @@
+# Log problems seen on every run and not worth reporting again, one signature per line ("gt.py logs --accept" appends).
+# Known does not mean harmless: the causes below were not investigated. Do not add bugs of the mod here, fix them.
+[Warning:SodCoop] [HANG] game main thread has not responded for # s (net: off)
+[Warning:SodCoop] [HANG] main thread is alive again: was stuck for # s
+[Error:Il2CppInterop] During invoking native->managed trampoline Il2CppInterop.Runtime.Il2CppException: System.NullReferenceException: Object reference not set to an instance of an object. < PinnedItemController.Setup < DMD<PinnedItemController
+[Error:Il2CppInterop] During invoking native->managed trampoline Il2CppInterop.Runtime.Il2CppException: System.NullReferenceException: Object reference not set to an instance of an object. < SceneCapture.CaptureScene < SceneCapture.CaptureScene
+[Unity] Error Unity: Can't remove Rigidbody because CharacterJoint depends on it
+[Unity] Error Unity: NullReferenceException: Object reference not set to an instance of an object. < Fact.GetIdentifier < StringController.UpdateHidden
+[Error:Il2CppInterop] During invoking native->managed trampoline Il2CppInterop.Runtime.Il2CppException: System.NullReferenceException: Object reference not set to an instance of an object. < Toolbox.TryGetEvidence < PinnedItemController.Setup
+[Unity] Error Unity: Rewired: Rewired is not initialized. You must have an active and enabled Rewired Input Manager in the scene before calling any part of the Rewired API.
+[Warning:SodCoop] [LAG] host: jobs # ms, murders # ms, alarms # ms
+# only in the simulation (gt.py sim): there is no Unity to start the driver in; the last test has players turned away
+[Warning:SodCoop] [DRV] could not start the driver: The type initializer for * threw an exception.
+[Warning:SodCoop] [NET] Wrong password on connect, rejecting
+[Warning:SodCoop] [NET] server full (#/#), rejecting the player
+[Warning:SodCoop] [NET] Host rejected the connection (wrong password?). No retries, pick the server again
+[Warning:SodCoop] [NET] Server full, no more retries
