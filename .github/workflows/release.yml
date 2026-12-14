@@ -1,0 +1,41 @@
+name: Release zip
+
+# Publish a release with the version as its tag (0.23.0 or v0.23.0): this builds the mod with that version
+# and adds Kebolder-SodCoop-<version>.zip to the release.
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  zip:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: powershell
+    env:
+      TAG: ${{ github.event.release.tag_name }}
+      GH_TOKEN: ${{ github.token }}
+      RestoreAdditionalProjectSources: https://nuget.bepinex.dev/v3/index.json
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Put the version of the release into the mod
+        run: |
+          $version = $env:TAG -replace '^[vV]', ''
+          if ($version -notmatch '^\d+\.\d+\.\d+$') { throw "The tag must be a version like 0.23.0, not '$env:TAG'" }
+          $file = "$PWD\SODCoop\Plugin.cs"
+          $text = [IO.File]::ReadAllText($file)
+          $new = $text -replace '(const string ModVersion = )"[^"]+"', ('$1"' + $version + '"')
+          if ($new -notmatch ('ModVersion = "' + [regex]::Escape($version) + '"')) { throw "ModVersion not found in Plugin.cs" }
+          [IO.File]::WriteAllText($file, $new, (New-Object Text.UTF8Encoding $true))
+
+      - name: Build and pack
+        run: |
+          Expand-Archive refs.zip refs
+          .\pack.ps1 -R2 -BepInExFrom "$PWD\refs"
+
+      - name: Add the zip to the release
+        run: gh release upload $env:TAG (Get-Item dist\*.zip).FullName --clobber --repo $env:GITHUB_REPOSITORY
