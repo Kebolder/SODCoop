@@ -153,7 +153,25 @@ namespace SodCoop
             var c = PuppetOf(rp);
             if (c == null) return;
             ApplyPuppetIllegal(c, rp);
-            int alarms = 0, chasers = 0;
+            int alarms, chasers; ClearHeat(c, out alarms, out chasers);
+            Plugin.L.LogInfo($"[ALARM] player {rp.pid} {why}: puppet removed from alarm targets ({alarms}), citizens that stopped chasing: {chasers}");
+        }
+
+        // The game fast-forwards hours over a knockout, so alarms, turrets and pursuers give up; with NoTimeSkip only seconds pass.
+        static void ClearMyHeat(string why)
+        {
+            var p = Player.Instance; if (p == null) return;
+            int alarms, chasers; ClearHeat(p, out alarms, out chasers);
+            int wanted = 0; float now = SessionData.Instance.gameTime;
+            foreach (var b in CityBuildings.Instance.buildingDirectory) if (b != null && b.wantedInBuilding > now) { b.wantedInBuilding = 0f; wanted++; }
+            try { StatusController.Instance.ForceStatusCheck(true); } catch (Exception e) { Err.Swallow(e); }
+            if (!IsHost) SendDown(2); // the host clears my puppet too, or its alarm list puts me back on mine
+            Plugin.L.LogInfo($"[ALARM] I {why}: removed from alarm targets ({alarms}), citizens that stopped chasing: {chasers}, wanted in buildings cleared: {wanted}");
+        }
+
+        static void ClearHeat(Human c, out int alarms, out int chasers)
+        {
+            alarms = 0; chasers = 0;
             foreach (var b in CityBuildings.Instance.buildingDirectory)
             {
                 try { if (b != null && b.alarmTargets != null && b.alarmTargets.Contains(c)) { b.alarmTargets.Remove(c); alarms++; } } catch (Exception __e) { Err.Swallow(__e); }
@@ -182,7 +200,6 @@ namespace SodCoop
                 }
                 catch (Exception __e) { Err.Swallow(__e); }
             }
-            Plugin.L.LogInfo($"[ALARM] player {rp.pid} {why}: puppet removed from alarm targets ({alarms}), citizens that stopped chasing: {chasers}");
         }
 
         static NewBuilding BuildingById(int id)

@@ -78,10 +78,13 @@ namespace SodCoop
                 Plugin.L.LogInfo("[MODS] knockout bypassed the check - applying permadeath");
                 try { PermaDeathOut(); } catch (Exception e) { Plugin.L.LogWarning("[MODS] " + e.Message); }
             }
+            bool noSkip = manager != null && Plugin.CfgKoNoTimeSkip.Value;
+            if (ko && !koSeen && noSkip) try { ClearMyHeat("was knocked out"); } catch (Exception e) { Plugin.L.LogWarning("[ALARM] " + e.Message); }
             if (ko) koSeen = true;
             else if (koSeen)
             {
                 koSeen = false;
+                if (noSkip) try { ClearMyHeat("got up after a knockout"); } catch (Exception e) { Plugin.L.LogWarning("[ALARM] " + e.Message); }
                 if (fxLastSent == 2 && !downed && !GhostMe) { SendBodyFx(3, Vector3.zero); Plugin.L.LogInfo("[KO] the game got me up without hospital recovery - telling the others I got up"); }
             }
             if (!Plugin.CfgKoNoTimeSkip.Value) return;

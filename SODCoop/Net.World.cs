@@ -286,6 +286,8 @@ namespace SodCoop
             if (it == null)
             {
                 if (fromClient || x.preset == null || (x.more & (MorePose | MoreHolder)) == 0 || (x.flags & (FlTaken | FlCarried)) != 0) return;
+                // A job's note or item: the job sync (ImportJob) loads it on its furniture with its job; made here it would be empty, loose, and the job would reuse it.
+                if ((x.more & MorePose) != 0 && x.st != null && Plugin.CfgJobSync.Value && x.st.pv.Exists(p => p.type == (int)Interactable.PassedVarType.jobID)) return;
                 if ((x.more & MoreHolder) != 0) { var by = CitizenById(x.holder); if (by == null) return; x.pos = by.transform.position; } // a citizen got it during play
                 var pr = FindPreset(x.preset);
                 if (pr == null) { Plugin.L.LogWarning($"[WORLD] unknown item type '{x.preset}', item {x.id} not created"); return; }
