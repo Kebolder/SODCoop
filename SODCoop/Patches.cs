@@ -909,13 +909,39 @@ namespace SodCoop
         }
     }
 
-    [HarmonyPatch(typeof(Actor), "AddToKeyring", new[] { typeof(NewAddress), typeof(bool) })]
+    [HarmonyPatch(typeof(Player), "AddToKeyring", new[] { typeof(NewAddress), typeof(bool) })]
     public static class KeyringPatch
     {
+        [HarmonyPrefix]
+        public static void Prefix() { Net.keysOfAddress++; } // its doors and mailbox go with the address, not one by one
+
         [HarmonyPostfix]
-        public static void Postfix(Actor __instance, NewAddress __0)
+        public static void Postfix(NewAddress __0)
         {
-            try { Net.OnKeyringAddress(__instance, __0); } catch (Exception e) { Plugin.L.LogWarning("[JOB] keys: " + e.Message); }
+            try { Net.OnKeyAdded(null, __0, null); } catch (Exception e) { Plugin.L.LogWarning("[KEYS] address: " + e.Message); }
+        }
+
+        [HarmonyFinalizer]
+        public static void Finalizer() { Net.keysOfAddress--; }
+    }
+
+    [HarmonyPatch(typeof(Player), "AddToKeyring", new[] { typeof(NewDoor), typeof(bool) })]
+    public static class KeyringDoorPatch
+    {
+        [HarmonyPostfix]
+        public static void Postfix(NewDoor __0)
+        {
+            try { Net.OnKeyAdded(__0, null, null); } catch (Exception e) { Plugin.L.LogWarning("[KEYS] door: " + e.Message); }
+        }
+    }
+
+    [HarmonyPatch(typeof(Player), "AddToKeyring", new[] { typeof(Interactable), typeof(bool) })]
+    public static class KeyringItemPatch
+    {
+        [HarmonyPostfix]
+        public static void Postfix(Interactable __0)
+        {
+            try { Net.OnKeyAdded(null, null, __0); } catch (Exception e) { Plugin.L.LogWarning("[KEYS] item: " + e.Message); }
         }
     }
 

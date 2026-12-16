@@ -37,6 +37,7 @@ namespace SodCoop
         {
             if (!GameRunning() || CityData.Instance == null) return;
             if ((IsHost || helloOkFlag) && now >= mapAt) { mapAt = now + 2f; LookAtMap(); }
+            if (IsHost || helloOkFlag) BinTick(now);
             if (!IsHost) { HeldLineTick(); if (itemsToCome.Count > 0 && now >= recordsAt) { recordsAt = now + 1f; ItemsToComeTick(); } return; }
             if (now >= recordsAt) { recordsAt = now + 2f; FindRecords(); recordsReady = true; }
             if (now >= feetAt) { feetAt = now + 1f; TellFeet(); }
@@ -142,6 +143,8 @@ namespace SodCoop
         static void SendTraceSnapshot(NetPeer peer)
         {
             foreach (var kv in recordLog) { var w = new NetDataWriter(); w.Put(kv.Value.data, 0, kv.Value.data.Length); SendMsg(w, peer); }
+            var news = NewspaperController.Instance != null ? NewspaperController.Instance.currentState : null;
+            if (news != null) { var w = Trace(TrNews); w.Put(Js(news)); SendMsg(w, peer); } // the joining game printed its own paper while it loaded
             foreach (var s in GameplayController.Instance.spatter) if (s != null) SendBlood(s, peer); // the client skips what its save had
             var l = GameplayController.Instance.footprintsList; // the game does not load the ones in the save
             int n = l != null ? l.Count : 0; while (n > 0 && l[n - 1].t > feetTold) n--; // TellFeet brings the newest
@@ -178,6 +181,7 @@ namespace SodCoop
             if (h == null || d == null) return;
             if (gid > 0) { d.weapon = -1; WithItem("weapon of death " + h.humanID, gid, it => d.weapon = it.id); }
             h.death = d; // the record only: the body itself comes with the citizen's state (ApplyNpcState)
+            foreach (var x in AllMurders()) if (x.m.murderID == d.murder) x.m.death = d; // the paper says where it happened from this
             Plugin.L.LogInfo($"[TRACE] death of citizen {h.humanID}: killer {d.killer}, time {d.time:F2}, found by {d.discoveredBy}");
         }
 

@@ -162,26 +162,6 @@ namespace SodCoop
             tickRaised.Add(h.humanID);
         }
 
-        static bool applyingKey;
-
-        internal static void OnKeyringAddress(Actor a, NewAddress ad)
-        {
-            if (applyingKey || a == null || ad == null || !a.isPlayer || manager == null || manager.ConnectedPeersCount == 0 || !Plugin.CfgJobSync.Value) return;
-            int job = 0;
-            var ctl = SideJobController.Instance;
-            if (ctl != null && ctl.allJobsDictionary != null)
-                foreach (var kv in ctl.allJobsDictionary)
-                {
-                    var j = kv.Value;
-                    if (j == null || !j.accepted || j.state == SideJob.JobState.ended) continue;
-                    if ((j.poster != null && j.poster.home != null && j.poster.home.id == ad.id) || (j.purp != null && j.purp.home != null && j.purp.home.id == ad.id)) { job = j.jobID; break; }
-                }
-            if (job <= 0) { Plugin.L.LogInfo($"[JOB] I was given keys to {ad.name} - not from a job, not sharing them"); return; }
-            var w = new NetDataWriter(); w.Put(MsgJob); w.Put((byte)21); w.Put(ad.id); w.Put(job);
-            SendMsg(w);
-            Plugin.L.LogInfo($"[JOB] job {job}: I was given keys to {ad.name} (doors, mailbox) - giving them to all players");
-        }
-
         static float lookLogAt;
 
         internal static void BeforeLookAround(DialogPreset p, Citizen c)

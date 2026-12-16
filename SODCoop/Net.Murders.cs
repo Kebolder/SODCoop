@@ -54,13 +54,13 @@ namespace SodCoop
             try { var mc = MurderController.Instance; var m = mc != null ? mc.GetCurrentMurder() : null; return m != null ? m.murderID : -1; } catch (Exception) { return -1; }
         }
 
-        internal static void OnMurderCaseNotify(NewGameLocation loc) { SendMurderCase(loc); }
+        internal static void OnMurderCaseNotify(NewGameLocation loc) { SendMurderCase(loc, true); } // only CallEnforcers calls it
 
         internal static void OnVictimDiscovered()
         {
             NewGameLocation loc = null;
             try { var mc = MurderController.Instance; var m = mc != null ? mc.GetCurrentMurder() : null; if (m != null) loc = m.location; } catch (Exception __e) { Err.Swallow(__e); }
-            if (loc != null) SendMurderCase(loc); else { int mid = CurrentMurderId(); if (mid >= 0) murderCaseSeen.Add(mid); }
+            if (loc != null) SendMurderCase(loc, GameplayController.Instance.enforcerCalls.ContainsKey(loc)); else { int mid = CurrentMurderId(); if (mid >= 0) murderCaseSeen.Add(mid); }
         }
 
         internal static void OnKidnapCase()
@@ -89,14 +89,14 @@ namespace SodCoop
             Plugin.L.LogInfo($"[MURDER] case created: {(nc != null ? nc.name : "failed")}, on board: {MurderCaseOnBoard()}");
         }
 
-        static void SendMurderCase(NewGameLocation loc)
+        static void SendMurderCase(NewGameLocation loc, bool police)
         {
             int mid = CurrentMurderId();
             bool first = murderCaseSeen.Add(mid);
             if (applyingMurderCase || !first || loc == null || manager == null || manager.ConnectedPeersCount == 0) return;
             byte kind; int id;
             if (!MurderLocKey(loc, out kind, out id)) { Plugin.L.LogWarning("[MURDER] new case: the place is neither an address nor a street"); return; }
-            var w = new NetDataWriter(); w.Put(MsgMurder); w.Put((byte)3); w.Put(kind); w.Put(id); w.Put(false); w.Put(MurderCaseName());
+            var w = new NetDataWriter(); w.Put(MsgMurder); w.Put((byte)3); w.Put(kind); w.Put(id); w.Put(false); w.Put(MurderCaseName()); w.Put(police);
             SendMsg(w);
             Plugin.L.LogInfo($"[MURDER] new murder case {mid} ({loc.name}) - telling the others");
         }
@@ -193,7 +193,7 @@ namespace SodCoop
                     byte kind; int lid;
                     if (MurderLocKey(cm.location, out kind, out lid))
                     {
-                        var wc = new NetDataWriter(); wc.Put(MsgMurder); wc.Put((byte)3); wc.Put(kind); wc.Put(lid); wc.Put(true); wc.Put(MurderCaseName());
+                        var wc = new NetDataWriter(); wc.Put(MsgMurder); wc.Put((byte)3); wc.Put(kind); wc.Put(lid); wc.Put(true); wc.Put(MurderCaseName()); wc.Put(GameplayController.Instance.enforcerCalls.ContainsKey(cm.location));
                         SendMsg(wc, peer);
                     }
                 }
@@ -213,7 +213,7 @@ namespace SodCoop
             }
             else if (op == 3)
             {
-                byte kind = r.GetByte(); int locId = r.GetInt(); bool snap = r.GetBool(); string caseName = r.AvailableBytes > 0 ? r.GetString() : "";
+                byte kind = r.GetByte(); int locId = r.GetInt(); bool snap = r.GetBool(); string caseName = r.AvailableBytes > 0 ? r.GetString() : ""; bool police = r.AvailableBytes > 0 && r.GetBool();
                 if (snap && MurderCaseOnBoard()) return;
                 if (murderCaseSeen.Contains(CurrentMurderId()) && MurderCaseOnBoard()) { Plugin.L.LogInfo("[MURDER] new case from another player - I already have it"); return; }
                 NewGameLocation loc = null;
@@ -224,6 +224,7 @@ namespace SodCoop
                 }
                 catch (Exception __e) { Err.Swallow(__e); }
                 if (loc == null) { Plugin.L.LogWarning($"[MURDER] new case: place {kind}/{locId} not found on my side"); return; }
+                if (police) SetPoliceCall(loc, true); // before the case: its objective to explore the scene would be done at once without the call
                 applyingMurderCase = true;
                 try { GameplayController.Instance.NewMurderCaseNotify(loc); Plugin.L.LogInfo($"[MURDER] new murder case: {loc.name}"); }
                 catch (Exception e) { Plugin.L.LogWarning("[MURDER] new case: " + e.Message); }
@@ -298,6 +299,7 @@ namespace SodCoop
                 (active ? mc.activeMurders : mc.inactiveMurders).Add(cur);
             }
             try { cur.LoadSerializedData(); } catch (Exception e) { Plugin.L.LogWarning($"[MURDER] murder {id}: {e.Message}"); }
+            try { var d = cur.victim != null ? cur.victim.death : null; if (d != null && d.murder == id) cur.death = d; } catch (Exception __e) { Err.Swallow(__e); } // not in the save data; the paper says where it happened from this
             // Things made during play have another number here, and what the killer carries may come later.
             if (weapon >= RuntimeIdStart) { cur.weapon = null; WithItem("murder weapon " + id, weapon, it => { cur.weapon = it; cur.weaponID = it.id; }); }
             if (ammo >= RuntimeIdStart) { cur.ammo = null; WithItem("murder ammo " + id, ammo, it => { cur.ammo = it; cur.ammoID = it.id; }); }

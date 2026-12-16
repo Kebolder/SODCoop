@@ -832,6 +832,7 @@ namespace SodCoop
             }
             catch (Exception e) { Plugin.L.LogWarning("[PROFILE] apply profile: " + e.Message); }
             profState = 2; profSendAt = Time.realtimeSinceStartup + 2f;
+            try { SendAllKeys(KeysJoin, null); } catch (Exception e) { Plugin.L.LogWarning("[KEYS] joining: " + e.Message); } // my keys are back, now the team's
         }
 
         static string ProfFilePath()

@@ -228,7 +228,7 @@ namespace SodCoop
 
         static bool IsRelayed(byte t)
         {
-            return t == MsgPos || t == MsgAction || t == MsgItem || t == MsgHeld || t == MsgObj || t == MsgObjEnd || t == MsgItemEv || t == MsgDoor || t == MsgBodyFx || t == MsgShot || t == MsgWeapon || t == MsgSound || t == MsgDown || t == MsgRevive || t == MsgElevator || t == MsgKnock || t == MsgJob || t == MsgMurder || t == MsgCorpse || t == MsgSnail || t == MsgPermaDead || t == MsgInvite || t == MsgVoice || t == MsgChat;
+            return t == MsgPos || t == MsgAction || t == MsgItem || t == MsgHeld || t == MsgObj || t == MsgObjEnd || t == MsgItemEv || t == MsgDoor || t == MsgBodyFx || t == MsgShot || t == MsgWeapon || t == MsgSound || t == MsgDown || t == MsgRevive || t == MsgElevator || t == MsgKnock || t == MsgJob || t == MsgMurder || t == MsgCorpse || t == MsgSnail || t == MsgPermaDead || t == MsgInvite || t == MsgVoice || t == MsgChat || t == MsgBin || t == MsgKeys;
         }
 
         static bool NeedsCtx(byte t)
@@ -319,6 +319,7 @@ namespace SodCoop
                     try { SendJobSnapshot(peer); SendJobPasses(peer); } catch (Exception e) { Plugin.L.LogWarning("[JOB] snapshot: " + e.Message); }
                     try { SendMurderSnapshot(peer); } catch (Exception e) { Plugin.L.LogWarning("[MURDER] snapshot: " + e.Message); }
                     try { SendTraceSnapshot(peer); } catch (Exception e) { Plugin.L.LogWarning("[TRACE] snapshot: " + e.Message); }
+                    try { SendBinSnapshot(peer); } catch (Exception e) { Plugin.L.LogWarning("[BIN] snapshot: " + e.Message); }
                     try { SendEvidenceSnapshot(peer); } catch (Exception e) { Plugin.L.LogWarning("[EVID] snapshot: " + e.Message); }
                     try { SendPrintSnapshot(peer); } catch (Exception e) { Plugin.L.LogWarning("[PRINTS] snapshot: " + e.Message); }
                     try { SendAlarmSnapshot(peer); } catch (Exception e) { Plugin.L.LogWarning("[ALARM] snapshot: " + e.Message); }
@@ -399,6 +400,14 @@ namespace SodCoop
             else if (type == MsgChat)
             {
                 OnChatMsg(rp, reader);
+            }
+            else if (type == MsgBin)
+            {
+                try { OnBinMsg(reader, rp != null ? rp.pid : 0); } catch (Exception e) { Plugin.L.LogWarning("[BIN] " + e); }
+            }
+            else if (type == MsgKeys)
+            {
+                try { OnKeysMsg(reader, rp); } catch (Exception e) { Plugin.L.LogWarning("[KEYS] " + e); }
             }
             else if (type == MsgDebt)
             {

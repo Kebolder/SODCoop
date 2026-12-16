@@ -164,7 +164,11 @@ namespace SodCoop
             foreach (var c in CityData.Instance.companyDirectory) if (c != null && c.sales != null) sales += c.sales.Count;
             foreach (var i in CityData.Instance.interactableDirectory) if (i != null && i.df != null) prints += i.df.Count;
             s.Append($"  footprints {gc.footprintsList.Count}, prints on items {prints}, blood {gc.spatter.Count}, calls {calls}, sales {sales}, mail threads {gc.messageThreads.Count}\n");
-            s.Append($"  newspaper of {NewspaperController.Instance.currentState.time:F2}, kept for who joins {recordLog.Count}, memory of citizen {memoryOf}, items to come {itemsToCome.Count}\n");
+            s.Append($"  newspaper of {NewspaperController.Instance.currentState.time:F2} ({NewspaperController.Instance.currentState.seed}), kept for who joins {recordLog.Count}, memory of citizen {memoryOf}, items to come {itemsToCome.Count}\n");
+            int inBins = 0; foreach (var b in bins) if (b != null) inBins += BinContent(b).Count;
+            s.Append($"  bins {bins.Count} with {inBins} things in them, bins told {binsSent}, heard {binsApplied}\n");
+            var me = Player.Instance;
+            if (me != null) s.Append($"  keyring: doors {(me.keyring != null ? me.keyring.Count : 0)}, items {(me.playerKeyringInt != null ? me.playerKeyringInt.Count : 0)}, own apartments kept private {PrivateAddresses().Count}\n");
             foreach (var h in CityData.Instance.citizenDirectory) if (h != null && h.isDead && h.death != null) s.Append($"  dead: {h.humanID}, killer {h.death.killer}, weapon {h.death.weapon}, time {h.death.time:F2}, wounds {(h.currentWounds != null ? h.currentWounds.Count : 0)}\n");
         }
 

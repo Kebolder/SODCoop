@@ -514,7 +514,21 @@ namespace SodCoop
             if (kind == WDoors) { var d = o.Cast<NewDoor>(); return (d.isLocked ? 1 : 0) | (d.isJammed ? 2 : 0) | (d.policeTapeSpawned ? 4 : 0) | (d.forbiddenForPublic ? 8 : 0) | AjarBits(d.ajar); }
             if (kind == WRooms) { var r = o.Cast<NewRoom>(); return (r.mainLightStatus ? 1 : 0) | (r.steamOn ? 2 : 0) | Mathf.RoundToInt(Mathf.Clamp01(r.gasLevel) * 10f) << 2; }
             if (kind == WAlarms) { var b = o.TryCast<NewBuilding>(); return (int)(b != null ? b.targetMode : o.Cast<NewAddress>().targetMode); }
-            return o.Cast<NewGameLocation>().isCrimeScene ? 1 : 0;
+            var g = o.Cast<NewGameLocation>();
+            return (g.isCrimeScene ? 1 : 0) | (GameplayController.Instance.enforcerCalls.ContainsKey(g) ? 2 : 0);
+        }
+
+        // Client: the host's police are called there. Only that there is a call counts: "Explore Reported Crime Scene" is done the moment there is none.
+        // Responding with nobody on the way, because a logged call makes this game send police of its own.
+        internal static void SetPoliceCall(NewGameLocation g, bool on)
+        {
+            var calls = GameplayController.Instance.enforcerCalls;
+            if (IsHost || g == null || calls.ContainsKey(g) == on) return;
+            if (!on) { calls.Remove(g); Plugin.Dbg($"[CRIME] the police left {g.name}"); return; }
+            var st = g.TryCast<StreetController>(); var ad = g.TryCast<NewAddress>();
+            if (st == null && ad == null) return;
+            calls[g] = new GameplayController.EnforcerCall { isStreet = st != null, id = st != null ? st.streetID : ad.id, state = GameplayController.EnforcerCallState.responding, response = new Il2CppSystem.Collections.Generic.List<int>(), guard = -1, logTime = SessionData.Instance.gameTime };
+            Plugin.Dbg($"[CRIME] the host's police are on the way to {g.name}");
         }
 
         // Whom the security system goes for is a setting of the building or address (key: address, or -1 - building), the same for everyone.
@@ -620,7 +634,10 @@ namespace SodCoop
             else
             {
                 var dir = CityData.Instance.gameLocationDirectory;
-                if (key < dir.Count && dir[key].isCrimeScene != (v != 0)) { dir[key].SetAsCrimeScene(v != 0); Plugin.L.LogInfo($"[WORLD] crime scene {(v != 0 ? "opened" : "closed")}: {dir[key].name}"); }
+                if (key >= dir.Count) return;
+                bool scene = (v & 1) != 0;
+                if (dir[key].isCrimeScene != scene) { dir[key].SetAsCrimeScene(scene); Plugin.L.LogInfo($"[WORLD] crime scene {(scene ? "opened" : "closed")}: {dir[key].name}"); }
+                SetPoliceCall(dir[key], (v & 2) != 0);
             }
             worldApplied++;
         }

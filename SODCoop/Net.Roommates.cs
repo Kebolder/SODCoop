@@ -284,7 +284,9 @@ namespace SodCoop
             soldAddrs.Add(addr);
             p.SetResidence(ad.residence, false);
             if (prev != null && AddrIdOf(prev) != addr) p.SetResidence(prev, false);
+            keysQuiet = true; // the owner's keys, not for the whole team
             try { p.AddToKeyring(ad, false); } catch (Exception e) { Plugin.L.LogWarning("[ROOMMATE] keys: " + e.Message); }
+            finally { keysQuiet = false; }
             Plugin.L.LogInfo($"[ROOMMATE] I moved into apartment (address {addr}) {ad.name}, my residence stays {AddrIdOf(p.residence)}");
             Toast($"You moved in: {ad.name}. You have the keys and can use it like your own.");
             return true;

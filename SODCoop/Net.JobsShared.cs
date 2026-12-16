@@ -957,18 +957,6 @@ namespace SodCoop
             {
                 OnJobGuestPassMsg(r);
             }
-            else if (op == 21)
-            {
-                int adId = r.GetInt(), job = r.GetInt();
-                NewAddress ad = null;
-                CityData.Instance.addressDictionary.TryGetValue(adId, out ad);
-                var me = Player.Instance;
-                if (ad == null || me == null) { Plugin.L.LogWarning($"[JOB] keys to address {adId} (job {job}): address not found"); return; }
-                applyingKey = true;
-                try { me.AddToKeyring(ad, true); }
-                finally { applyingKey = false; }
-                Plugin.L.LogInfo($"[JOB] job {job}: player {(rp != null ? rp.pid : 0)} got keys to {ad.name} - I have them now too");
-            }
             else if (op == 20 && IsHost)
             {
                 int id = r.GetInt(); var j = JobById(id);
